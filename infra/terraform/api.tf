@@ -118,6 +118,10 @@ resource "aws_lambda_function" "api" {
       # congela entre peticiones y el temporizador no avanzaría. En el paso 31
       # lo reemplaza el stream de DynamoDB.
       OUTBOX_RELAY_INTERVAL_MS = "0"
+
+      # Paso 41: pocas conexiones por instancia. Cada Lambda atiende una
+      # petición a la vez; 2 alcanzan y no agotan las conexiones de Neon.
+      DATABASE_POOL_MAX = "2"
     }
   }
 

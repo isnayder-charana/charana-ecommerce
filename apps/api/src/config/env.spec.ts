@@ -64,6 +64,12 @@ describe('validateEnv', () => {
     ).toThrow('PERSISTENCE=memory está prohibido');
   });
 
+  it('limita las conexiones a PostgreSQL por proceso (5 por defecto, 1 a 20)', () => {
+    expect(validateEnv({}).DATABASE_POOL_MAX).toBe(5);
+    expect(validateEnv({ DATABASE_POOL_MAX: '2' }).DATABASE_POOL_MAX).toBe(2);
+    expect(() => validateEnv({ DATABASE_POOL_MAX: '0' })).toThrow('DATABASE_POOL_MAX');
+  });
+
   it('valida el formato de DATABASE_URL', () => {
     expect(() => validateEnv({ PERSISTENCE: 'database', DATABASE_URL: 'mysql://x' })).toThrow(
       'postgresql://',

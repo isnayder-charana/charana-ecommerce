@@ -24,6 +24,10 @@ export const envSchema = z
       .string()
       .regex(/^postgres(ql)?:\/\//, 'formato esperado: postgresql://usuario:clave@host:5432/base')
       .optional(),
+    // Conexiones abiertas a PostgreSQL por cada proceso (paso 41). En Lambda,
+    // cada instancia es un proceso: con 2 y 20 instancias son 40 conexiones,
+    // que el pooler de Neon (PgBouncer) reparte sin agotar las del servidor.
+    DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(20).default(5),
 
     // Región de AWS (la misma en LocalStack). En Lambda, AWS la define automáticamente.
     AWS_REGION: z.string().min(1).default('us-east-2'),
