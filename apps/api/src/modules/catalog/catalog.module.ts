@@ -16,7 +16,7 @@ import { PRODUCT_SEED } from './infrastructure/persistence/product.seed.js';
  * Aquí se "enchufan" los adaptadores a los puertos. Los casos de uso no
  * conocen Nest: los construimos con useFactory y les pasamos el repositorio.
  * PERSISTENCE decide qué adaptador recibe el puerto PRODUCT_REPOSITORY:
- * MySQL (Prisma) o memoria. Los casos de uso no se enteran del cambio.
+ * PostgreSQL (Prisma) o memoria. Los casos de uso no se enteran del cambio.
  */
 @Module({
   controllers: [ProductsController],

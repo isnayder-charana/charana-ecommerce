@@ -13,11 +13,11 @@ import {
 } from '../../src/shared/infrastructure/database/prisma.js';
 
 /**
- * Prueba el adaptador contra un MySQL de verdad. Aquí se comprueba lo que un
- * repositorio en memoria no puede demostrar: índices, FULLTEXT, transacciones
+ * Prueba el adaptador contra un PostgreSQL de verdad. Aquí se comprueba lo que un
+ * repositorio en memoria no puede demostrar: índices, búsqueda, transacciones
  * y bloqueo optimista bajo concurrencia real.
  */
-describe('PrismaProductRepository (MySQL)', () => {
+describe('PrismaProductRepository (PostgreSQL)', () => {
   let prisma: PrismaClient;
   let repo: PrismaProductRepository;
   const audifonos = PRODUCT_SEED[0]!;
@@ -75,8 +75,14 @@ describe('PrismaProductRepository (MySQL)', () => {
     await expect(repo.save(duplicate)).rejects.toThrow(SkuAlreadyExistsError);
   });
 
+  it('la base rechaza stock negativo aunque alguien salte el dominio (CHECK)', async () => {
+    await expect(
+      prisma.product.update({ where: { id: audifonos.id }, data: { stock: -1 } }),
+    ).rejects.toThrow(/products_stock_check/);
+  });
+
   describe('búsqueda', () => {
-    it('usa el índice FULLTEXT y exige todas las palabras', async () => {
+    it('exige todas las palabras, en el nombre o la descripción', async () => {
       const usbc = await repo.search({ query: 'usb-c', page: 1, pageSize: 10 });
       expect(usbc.items.map((p) => p.sku.value).sort()).toEqual([
         'CT-CAB-001',
@@ -99,8 +105,8 @@ describe('PrismaProductRepository (MySQL)', () => {
       expect(page2.items.map((p) => p.name)).toEqual(['Teclado mecánico compacto']);
     });
 
-    it('ignora símbolos que cambiarían la búsqueda booleana', async () => {
-      const result = await repo.search({ query: '-* "+', page: 1, pageSize: 10 });
+    it('ignora símbolos que cambiarían la búsqueda (%, _, *, -)', async () => {
+      const result = await repo.search({ query: '-* "+ % _', page: 1, pageSize: 10 });
       expect(result.total).toBe(6);
     });
   });
@@ -118,7 +124,7 @@ describe('PrismaProductRepository (MySQL)', () => {
       expect((await repo.findById(audifonos.id))?.stock).toBe(audifonos.stock - 1);
     });
 
-    it('saveAll es todo o nada: si uno falla, MySQL deshace los demás', async () => {
+    it('saveAll es todo o nada: si uno falla, PostgreSQL deshace los demás', async () => {
       const a = (await repo.findById(audifonos.id))!;
       const stale = (await repo.findById(cargador.id))!;
       const fresh = (await repo.findById(cargador.id))!;

@@ -9,7 +9,7 @@ try {
 
 /**
  * Configuración del CLI de Prisma (migraciones, generate, seed).
- * La URL viene de DATABASE_URL; el valor por defecto apunta al MySQL de compose.yaml.
+ * La URL viene de DATABASE_URL; el valor por defecto apunta al PostgreSQL de compose.yaml.
  */
 export default defineConfig({
   schema: 'prisma/schema.prisma',
@@ -18,6 +18,7 @@ export default defineConfig({
     seed: 'pnpm db:seed',
   },
   datasource: {
-    url: process.env.DATABASE_URL ?? 'mysql://charanatech:charanatech@localhost:3306/charanatech',
+    url:
+      process.env.DATABASE_URL ?? 'postgresql://charanatech:charanatech@localhost:5432/charanatech',
   },
 });

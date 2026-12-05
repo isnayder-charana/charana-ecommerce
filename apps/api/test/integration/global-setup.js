@@ -1,6 +1,6 @@
 import { execSync } from 'node:child_process';
 
-// Permite cambiar TEST_DATABASE_URL desde apps/api/.env (p. ej. si MySQL usa otro puerto).
+// Permite cambiar TEST_DATABASE_URL desde apps/api/.env (p. ej. si PostgreSQL usa otro puerto).
 try {
   process.loadEnvFile('.env');
 } catch {
@@ -9,7 +9,7 @@ try {
 
 export const TEST_DATABASE_URL =
   process.env.TEST_DATABASE_URL ??
-  'mysql://charanatech:charanatech@localhost:3306/charanatech_test';
+  'postgresql://charanatech:charanatech@localhost:5432/charanatech_test';
 
 /** Aplica las migraciones a la base de tests antes de correr la suite. */
 export default function globalSetup() {

@@ -18,11 +18,11 @@ export const envSchema = z
     COGNITO_CLIENT_ID: z.string().min(1).optional(),
     COGNITO_ADMIN_GROUP: z.string().min(1).default('admin'),
 
-    // Persistencia: "memory" (rápido, se pierde al reiniciar) o "database" (MySQL + DynamoDB).
+    // Persistencia: "memory" (rápido, se pierde al reiniciar) o "database" (PostgreSQL + DynamoDB).
     PERSISTENCE: z.enum(['memory', 'database']).optional(),
     DATABASE_URL: z
       .string()
-      .regex(/^mysql:\/\//, 'formato esperado: mysql://usuario:clave@host:3306/base')
+      .regex(/^postgres(ql)?:\/\//, 'formato esperado: postgresql://usuario:clave@host:5432/base')
       .optional(),
 
     // Región de AWS (la misma en LocalStack). En Lambda, AWS la define automáticamente.

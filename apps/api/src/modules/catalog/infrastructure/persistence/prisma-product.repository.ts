@@ -18,7 +18,7 @@ type ProductRow = Prisma.ProductModel;
 type Db = Pick<PrismaClient, 'product'>;
 
 /**
- * ADAPTADOR de MySQL (vía Prisma) del puerto ProductRepository.
+ * ADAPTADOR de PostgreSQL (vía Prisma) del puerto ProductRepository.
  * Traduce filas de la tabla `products` a agregados Product y viceversa.
  */
 export class PrismaProductRepository implements ProductRepository {
@@ -37,11 +37,18 @@ export class PrismaProductRepository implements ProductRepository {
   async search({ query, category, page, pageSize }: ProductSearchCriteria): Promise<ProductPage> {
     const where: Prisma.ProductWhereInput = { ...(category && { category }) };
 
-    const fulltext = toFulltextQuery(query);
-    if (fulltext) {
-      // MATCH(name, description) AGAINST(... IN BOOLEAN MODE) usando el índice FULLTEXT.
-      where.name = { search: fulltext };
-      where.description = { search: fulltext };
+    const terms = toSearchTerms(query);
+    if (terms.length > 0) {
+      // Cada palabra debe aparecer en el nombre O en la descripción:
+      // ... WHERE (name ILIKE '%cable%' OR description ILIKE '%cable%') AND (...)
+      // Provisional (paso 38): ILIKE recorre toda la tabla y no ignora tildes.
+      // El paso 39 lo cambia por la búsqueda de texto completo de PostgreSQL.
+      where.AND = terms.map((term) => ({
+        OR: [
+          { name: { contains: term, mode: 'insensitive' } },
+          { description: { contains: term, mode: 'insensitive' } },
+        ],
+      }));
     }
 
     const [rows, total] = await this.prisma.$transaction([
@@ -61,7 +68,7 @@ export class PrismaProductRepository implements ProductRepository {
   }
 
   async saveAll(products: Product[]): Promise<void> {
-    // Transacción interactiva: si una escritura falla, MySQL deshace todas.
+    // Transacción interactiva: si una escritura falla, PostgreSQL deshace todas.
     await this.prisma.$transaction(async (tx) => {
       for (const product of products) await write(tx, product);
     });
@@ -107,15 +114,14 @@ function toDomain(row: ProductRow): Product {
 }
 
 /**
- * Convierte lo que escribe el usuario en una búsqueda booleana segura de MySQL.
- * "Cable USB-C" → "+cable* +usb*". Así evitamos que caracteres como "-" o "*"
- * cambien el significado de la búsqueda, y exigimos que aparezcan todas las palabras.
- * MySQL ignora palabras de menos de 3 letras, así que las descartamos.
+ * Parte lo que escribe el usuario en palabras sueltas: "Cable USB-C" → ["cable", "usb"].
+ * Solo quedan letras y números, así que símbolos como "%", "_", "-" o "*" no
+ * pueden cambiar el significado de la búsqueda. Como hacía FULLTEXT de MySQL,
+ * descartamos las palabras de menos de 3 letras (el paso 39 lo revisa).
  */
-export function toFulltextQuery(query: string | undefined): string | null {
-  const terms = (query ?? '')
+export function toSearchTerms(query: string | undefined): string[] {
+  return (query ?? '')
     .toLowerCase()
     .split(/[^\p{L}\p{N}]+/u)
     .filter((term) => term.length >= 3);
-  return terms.length > 0 ? terms.map((t) => `+${t}*`).join(' ') : null;
 }

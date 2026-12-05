@@ -53,16 +53,17 @@ jobs:
     timeout-minutes: 15
     # Las mismas imágenes de compose.yaml, como contenedores de servicio.
     services:
-      mysql:
-        image: mysql:8.4.13
+      # El nombre del job no cambia todavía: el ruleset de main exige este check
+      # por nombre. El paso 40 lo renombra junto con el ruleset.
+      postgres:
+        image: postgres:18.7
         env:
-          MYSQL_DATABASE: charanatech_test
-          MYSQL_USER: charanatech
-          MYSQL_PASSWORD: charanatech
-          MYSQL_ROOT_PASSWORD: root
-        ports: ['3306:3306']
+          POSTGRES_DB: charanatech_test
+          POSTGRES_USER: charanatech
+          POSTGRES_PASSWORD: charanatech
+        ports: ['5432:5432']
         options: >-
-          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-cmd "pg_isready -U charanatech -d charanatech_test"
           --health-interval 5s --health-timeout 5s --health-retries 30
       dynamodb:
         image: amazon/dynamodb-local:3.3.2

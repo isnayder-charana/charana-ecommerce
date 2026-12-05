@@ -1,58 +1,34 @@
-import { readFileSync } from 'node:fs';
-import { PrismaMariaDb } from '@prisma/adapter-mariadb';
+import { PrismaPg } from '@prisma/adapter-pg';
+import type { PoolConfig } from 'pg';
 import { PrismaClient } from '../../../generated/prisma/client.js';
 
-type MariaDbConfig = ConstructorParameters<typeof PrismaMariaDb>[0];
+/**
+ * Cuánto esperamos a que PostgreSQL acepte la conexión. En Neon (paso 41) la
+ * base se "duerme" tras 5 minutos sin uso y la primera conexión la despierta,
+ * así que damos margen: la Lambda de la API tiene 29 s en total.
+ */
+export const CONNECTION_TIMEOUT_MS = 10_000;
 
 /**
- * Traduce DATABASE_URL a la configuración del conector `mariadb`.
+ * Traduce DATABASE_URL a la configuración del pool de `pg` (node-postgres).
  *
- * - En local (sin TLS): la URL tal cual, más `allowPublicKeyRetrieval`.
- * - En RDS (paso 30): la URL lleva los parámetros de TLS que entiende el CLI
- *   de Prisma (`prisma migrate deploy`):
- *     ?sslcert=/ruta/al/certificado-de-RDS.pem&sslaccept=strict
- *   El conector `mariadb` no los conoce, así que aquí los convertimos en su
- *   opción `ssl`. Una sola URL sirve para migrar y para la API.
+ * A diferencia del conector de MySQL (pasos 7 y 30), `pg` entiende la URL
+ * completa, TLS incluido: `?sslmode=verify-full` exige TLS y comprueba que el
+ * certificado sea del host. Ya no hace falta traducir parámetros a mano.
  */
-export function mariadbConfigFromUrl(
-  databaseUrl: string,
-  readCa: (path: string) => string = (path) => readFileSync(path, 'utf8'),
-): MariaDbConfig {
-  const url = new URL(databaseUrl);
-  const caPath = url.searchParams.get('sslcert');
-
-  if (!caPath) {
-    // MySQL 8 usa caching_sha2_password; sin TLS (en local) el conector debe
-    // poder pedir la llave pública del servidor para enviar la contraseña.
-    if (!url.searchParams.has('allowPublicKeyRetrieval')) {
-      url.searchParams.set('allowPublicKeyRetrieval', 'true');
-    }
-    return url.toString();
-  }
-
+export function pgConfigFromUrl(databaseUrl: string): PoolConfig {
   return {
-    host: url.hostname,
-    port: url.port ? Number(url.port) : 3306,
-    user: decodeURIComponent(url.username),
-    password: decodeURIComponent(url.password),
-    database: decodeURIComponent(url.pathname.slice(1)),
-    ssl: {
-      // Solo confiamos en la autoridad de RDS: así sabemos que hablamos con NUESTRA base.
-      ca: readCa(caPath),
-      // "strict" (lo normal): rechaza certificados que no firma esa autoridad
-      // o que no son del host al que nos conectamos.
-      rejectUnauthorized: url.searchParams.get('sslaccept') !== 'accept_invalid_certs',
-    },
+    connectionString: databaseUrl,
+    connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
   };
 }
 
 /**
- * Crea el cliente de Prisma para MySQL. Prisma 7 no trae un motor en Rust:
- * habla con la base a través de un "driver adapter" (aquí, el conector
- * `mariadb`, que también funciona con MySQL).
+ * Crea el cliente de Prisma para PostgreSQL. Prisma 7 no trae un motor en
+ * Rust: habla con la base a través de un "driver adapter" (aquí, `pg`).
  */
 export function createPrismaClient(databaseUrl: string): PrismaClient {
-  return new PrismaClient({ adapter: new PrismaMariaDb(mariadbConfigFromUrl(databaseUrl)) });
+  return new PrismaClient({ adapter: new PrismaPg(pgConfigFromUrl(databaseUrl)) });
 }
 
 export type { PrismaClient };
