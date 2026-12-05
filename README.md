@@ -112,13 +112,13 @@ Lo único caro es la base de datos siempre encendida. Lo demás cobra por uso, y
 - Node **26.13.0** (ver `.nvmrc`)
 - pnpm **12.18.0** (Node 25+ ya no trae Corepack: se instala con npm)
 
-- Docker (para MySQL, DynamoDB Local y LocalStack)
+- Docker (para PostgreSQL, DynamoDB Local y LocalStack)
 
 ```bash
 npm install -g pnpm@12.18.0
 pnpm install
 cp apps/api/.env.example apps/api/.env        # y lo mismo en apps/web y apps/workers
-pnpm infra:up                                 # MySQL, DynamoDB Local y LocalStack
+pnpm infra:up                                 # PostgreSQL, DynamoDB Local y LocalStack
 pnpm --filter @charanatech/api db:deploy
 pnpm --filter @charanatech/api db:tables
 pnpm --filter @charanatech/api db:seed
@@ -169,6 +169,7 @@ Los `.env` necesitan las claves de prueba de Stripe y los datos de Cognito: cada
 37. [Paso 35 (fase 4): cada pull request se revisa solo (CI)](docs/pasos/35-ci-en-pull-requests.md)
 38. [Paso 36 (fase 4): despliegue continuo con OIDC, sin claves guardadas](docs/pasos/36-despliegue-continuo-oidc.md)
 39. [Paso 37 (fase 4): prueba de punta a punta en producción](docs/pasos/37-prueba-en-produccion.md)
+40. [Paso 38: el catálogo pasa a PostgreSQL (en tu PC)](docs/pasos/38-postgres-local.md)
 
 ## Créditos de las fotos
 

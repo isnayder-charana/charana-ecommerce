@@ -1,4 +1,4 @@
-// Esquema de la base de datos MySQL del catálogo.
+// Esquema de la base de datos PostgreSQL del catálogo (paso 38; antes MySQL).
 // Las reglas de negocio NO viven aquí: viven en el dominio (Product, Money, Sku).
 // Esta tabla solo guarda los datos "planos" (ProductPrimitives).
 
@@ -10,25 +10,26 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
 }
 
 model Product {
-  id          String   @id @db.Char(36)
+  id          String   @id @db.Uuid
   sku         String   @unique @db.VarChar(32)
   name        String   @db.VarChar(120)
   description String   @db.Text
   category    String   @db.VarChar(32)
-  priceCents  Int      @map("price_cents") @db.UnsignedInt
+  /// Postgres no tiene enteros sin signo: la migración añade CHECK (price_cents >= 0).
+  priceCents  Int      @map("price_cents")
   currency    String   @db.Char(3)
-  stock       Int      @db.UnsignedInt
+  /// CHECK (stock >= 0) en la migración: la base también impide stock negativo.
+  stock       Int
   imageUrl    String?  @map("image_url") @db.VarChar(500)
   /// Bloqueo optimista: se incrementa en cada escritura.
-  version     Int      @default(1) @db.UnsignedInt
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  version     Int      @default(1)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([category, name])
-  @@fulltext([name, description])
   @@map("products")
 }

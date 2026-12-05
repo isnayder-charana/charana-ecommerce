@@ -9,7 +9,7 @@ const usesDatabase = (config: ConfigService<Env, true>) =>
 
 /**
  * Entrega a toda la app un único cliente de cada base de datos:
- * PrismaClient (MySQL, catálogo) y DynamoDB (pedidos). Con PERSISTENCE=memory
+ * PrismaClient (PostgreSQL, catálogo) y DynamoDB (pedidos). Con PERSISTENCE=memory
  * ambos son null. Al apagar el servidor cierra las conexiones.
  */
 @Global()

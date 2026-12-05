@@ -6,7 +6,7 @@ const cognito = {
   COGNITO_CLIENT_ID: 'abc',
 };
 
-const mysql = { DATABASE_URL: 'mysql://u:p@localhost:3306/db' };
+const postgres = { DATABASE_URL: 'postgresql://u:p@localhost:5432/db' };
 const stripe = {
   STRIPE_SECRET_KEY: 'sk_test_abc123',
   STRIPE_WEBHOOK_SECRET: 'whsec_abc123',
@@ -34,13 +34,13 @@ describe('validateEnv', () => {
 
   it('en producción usa Cognito por defecto y exige sus variables', () => {
     expect(() => validateEnv({ NODE_ENV: 'production' })).toThrow('COGNITO_USER_POOL_ID');
-    expect(validateEnv({ NODE_ENV: 'production', ...cognito, ...mysql, ...stripe }).AUTH_MODE).toBe(
-      'cognito',
-    );
+    expect(
+      validateEnv({ NODE_ENV: 'production', ...cognito, ...postgres, ...stripe }).AUTH_MODE,
+    ).toBe('cognito');
   });
 
   it('prohíbe el modo dev en producción', () => {
-    expect(() => validateEnv({ NODE_ENV: 'production', AUTH_MODE: 'dev', ...mysql })).toThrow(
+    expect(() => validateEnv({ NODE_ENV: 'production', AUTH_MODE: 'dev', ...postgres })).toThrow(
       'prohibido en producción',
     );
   });
@@ -54,20 +54,23 @@ describe('validateEnv', () => {
   it('en producción usa la base de datos y exige DATABASE_URL', () => {
     expect(() => validateEnv({ NODE_ENV: 'production', ...cognito })).toThrow('DATABASE_URL');
     expect(
-      validateEnv({ NODE_ENV: 'production', ...cognito, ...mysql, ...stripe }).PERSISTENCE,
+      validateEnv({ NODE_ENV: 'production', ...cognito, ...postgres, ...stripe }).PERSISTENCE,
     ).toBe('database');
   });
 
   it('prohíbe la persistencia en memoria en producción', () => {
     expect(() =>
-      validateEnv({ NODE_ENV: 'production', ...cognito, ...mysql, PERSISTENCE: 'memory' }),
+      validateEnv({ NODE_ENV: 'production', ...cognito, ...postgres, PERSISTENCE: 'memory' }),
     ).toThrow('PERSISTENCE=memory está prohibido');
   });
 
   it('valida el formato de DATABASE_URL', () => {
-    expect(() => validateEnv({ PERSISTENCE: 'database', DATABASE_URL: 'postgres://x' })).toThrow(
-      'mysql://',
+    expect(() => validateEnv({ PERSISTENCE: 'database', DATABASE_URL: 'mysql://x' })).toThrow(
+      'postgresql://',
     );
+    expect(
+      validateEnv({ PERSISTENCE: 'database', DATABASE_URL: 'postgres://u:p@h/db' }).DATABASE_URL,
+    ).toBe('postgres://u:p@h/db');
   });
 
   it('configura DynamoDB con valores por defecto y valida el endpoint', () => {
@@ -100,11 +103,16 @@ describe('validateEnv', () => {
   });
 
   it('exige Stripe en producción y limpia la barra final de STORE_URL', () => {
-    expect(() => validateEnv({ NODE_ENV: 'production', ...cognito, ...mysql })).toThrow(
+    expect(() => validateEnv({ NODE_ENV: 'production', ...cognito, ...postgres })).toThrow(
       'STRIPE_SECRET_KEY',
     );
     expect(() =>
-      validateEnv({ NODE_ENV: 'production', ...cognito, ...mysql, STRIPE_SECRET_KEY: 'sk_test_a' }),
+      validateEnv({
+        NODE_ENV: 'production',
+        ...cognito,
+        ...postgres,
+        STRIPE_SECRET_KEY: 'sk_test_a',
+      }),
     ).toThrow('STRIPE_WEBHOOK_SECRET');
     expect(() => validateEnv({ STRIPE_WEBHOOK_SECRET: 'abc' })).toThrow('whsec_');
     expect(validateEnv({ STORE_URL: 'https://charanatech.dev/' }).STORE_URL).toBe(
@@ -117,7 +125,7 @@ describe('validateEnv', () => {
     expect(() => validateEnv({ INTERNAL_API_KEY: 'corta' })).toThrow('mínimo 32');
     const { INTERNAL_API_KEY: _, ...withoutKey } = stripe;
     expect(() =>
-      validateEnv({ NODE_ENV: 'production', ...cognito, ...mysql, ...withoutKey }),
+      validateEnv({ NODE_ENV: 'production', ...cognito, ...postgres, ...withoutKey }),
     ).toThrow('INTERNAL_API_KEY');
   });
 });

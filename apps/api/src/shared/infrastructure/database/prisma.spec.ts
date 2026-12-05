@@ -1,46 +1,20 @@
-import { mariadbConfigFromUrl } from './prisma.js';
+import { CONNECTION_TIMEOUT_MS, pgConfigFromUrl } from './prisma.js';
 
-describe('mariadbConfigFromUrl', () => {
-  it('en local deja la URL y permite pedir la llave pública del servidor', () => {
-    const config = mariadbConfigFromUrl('mysql://u:p@localhost:3306/charanatech');
-    expect(config).toBe('mysql://u:p@localhost:3306/charanatech?allowPublicKeyRetrieval=true');
-  });
-
-  it('no repite allowPublicKeyRetrieval si ya viene en la URL', () => {
-    const config = mariadbConfigFromUrl(
-      'mysql://u:p@localhost:3306/db?allowPublicKeyRetrieval=false',
-    );
-    expect(config).toBe('mysql://u:p@localhost:3306/db?allowPublicKeyRetrieval=false');
-  });
-
-  it('con sslcert conecta por TLS confiando solo en esa autoridad', () => {
-    const readPaths: string[] = [];
-    const readCa = (path: string) => {
-      readPaths.push(path);
-      return '-----BEGIN CERTIFICATE-----';
-    };
-    const config = mariadbConfigFromUrl(
-      'mysql://charanatech:s3cr%40t@db.us-east-2.rds.amazonaws.com:3306/charanatech' +
-        '?sslcert=/app/certs/rds-ca.pem&sslaccept=strict',
-      readCa,
-    );
-
-    expect(readPaths).toEqual(['/app/certs/rds-ca.pem']);
-    expect(config).toEqual({
-      host: 'db.us-east-2.rds.amazonaws.com',
-      port: 3306,
-      user: 'charanatech',
-      password: 's3cr@t',
-      database: 'charanatech',
-      ssl: { ca: '-----BEGIN CERTIFICATE-----', rejectUnauthorized: true },
+describe('pgConfigFromUrl', () => {
+  it('pasa la URL tal cual a pg, con margen para despertar la base', () => {
+    const url = 'postgresql://u:p@localhost:5432/charanatech';
+    expect(pgConfigFromUrl(url)).toEqual({
+      connectionString: url,
+      connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
     });
   });
 
-  it('sslaccept=accept_invalid_certs desactiva la verificación (solo para pruebas)', () => {
-    const config = mariadbConfigFromUrl(
-      'mysql://u:p@h/db?sslcert=/ca.pem&sslaccept=accept_invalid_certs',
-      () => 'ca',
-    );
-    expect(config).toMatchObject({ port: 3306, ssl: { rejectUnauthorized: false } });
+  it('respeta los parámetros de TLS de la URL (pg los interpreta)', () => {
+    const url = 'postgresql://u:p@ep-x-pooler.us-east-2.aws.neon.tech/db?sslmode=verify-full';
+    expect(pgConfigFromUrl(url).connectionString).toBe(url);
+  });
+
+  it('espera como máximo 10 s a que la base acepte la conexión', () => {
+    expect(CONNECTION_TIMEOUT_MS).toBe(10_000);
   });
 });

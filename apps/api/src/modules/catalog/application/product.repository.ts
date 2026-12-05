@@ -2,7 +2,7 @@ import type { Category, Product } from '../domain/index.js';
 
 /**
  * PUERTO de salida: lo que la aplicación necesita para guardar y leer
- * productos, sin decir CÓMO. El adaptador (memoria hoy, Prisma + MySQL
+ * productos, sin decir CÓMO. El adaptador (memoria hoy, Prisma + PostgreSQL
  * después) implementa esta interfaz.
  */
 export interface ProductRepository {

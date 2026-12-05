@@ -18,26 +18,26 @@ describe('loadSsmEnv', () => {
     const loaded = await loadSsmEnv(
       '/charanatech/prod',
       reader([
-        { name: '/charanatech/prod/database-url', value: 'mysql://u:p@h:3306/db' },
+        { name: '/charanatech/prod/database-url', value: 'postgresql://u:p@h:5432/db' },
         { name: '/charanatech/prod/internal-api-key', value: 'k'.repeat(32) },
       ]),
       env,
     );
 
-    expect(env.DATABASE_URL).toBe('mysql://u:p@h:3306/db');
+    expect(env.DATABASE_URL).toBe('postgresql://u:p@h:5432/db');
     expect(env.INTERNAL_API_KEY).toBe('k'.repeat(32));
     expect(loaded).toEqual(['DATABASE_URL', 'INTERNAL_API_KEY']);
   });
 
   it('no pisa una variable que ya está definida', async () => {
-    const env: NodeJS.ProcessEnv = { DATABASE_URL: 'mysql://local' };
+    const env: NodeJS.ProcessEnv = { DATABASE_URL: 'postgresql://local' };
     const loaded = await loadSsmEnv(
       '/charanatech/prod',
-      reader([{ name: '/charanatech/prod/database-url', value: 'mysql://ssm' }]),
+      reader([{ name: '/charanatech/prod/database-url', value: 'postgresql://ssm' }]),
       env,
     );
 
-    expect(env.DATABASE_URL).toBe('mysql://local');
+    expect(env.DATABASE_URL).toBe('postgresql://local');
     expect(loaded).toEqual([]);
   });
 

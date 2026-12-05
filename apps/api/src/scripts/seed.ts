@@ -5,12 +5,12 @@ import {
 import { createPrismaClient } from '../shared/infrastructure/database/prisma.js';
 
 /**
- * Carga los productos de ejemplo en MySQL. Es idempotente: si el producto ya
+ * Carga los productos de ejemplo en PostgreSQL. Es idempotente: si el producto ya
  * existe (mismo id), lo deja como está, salvo la foto: con PRODUCT_IMAGES_URL
  * (paso 33) actualiza `imageUrl`. Se ejecuta con `pnpm db:seed`.
  */
 const url =
-  process.env.DATABASE_URL ?? 'mysql://charanatech:charanatech@localhost:3306/charanatech';
+  process.env.DATABASE_URL ?? 'postgresql://charanatech:charanatech@localhost:5432/charanatech';
 const prisma = createPrismaClient(url);
 const imagesUrl = process.env.PRODUCT_IMAGES_URL;
 
