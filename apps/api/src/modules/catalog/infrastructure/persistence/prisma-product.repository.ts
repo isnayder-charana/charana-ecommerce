@@ -1,6 +1,6 @@
 import { ConcurrencyError } from '../../../../shared/domain/index.js';
 import type { PrismaClient } from '../../../../shared/infrastructure/database/prisma.js';
-import type { Prisma } from '../../../../generated/prisma/client.js';
+import { Prisma } from '../../../../generated/prisma/client.js';
 import type {
   ProductPage,
   ProductRepository,
@@ -37,18 +37,18 @@ export class PrismaProductRepository implements ProductRepository {
   async search({ query, category, page, pageSize }: ProductSearchCriteria): Promise<ProductPage> {
     const where: Prisma.ProductWhereInput = { ...(category && { category }) };
 
-    const terms = toSearchTerms(query);
-    if (terms.length > 0) {
-      // Cada palabra debe aparecer en el nombre O en la descripción:
-      // ... WHERE (name ILIKE '%cable%' OR description ILIKE '%cable%') AND (...)
-      // Provisional (paso 38): ILIKE recorre toda la tabla y no ignora tildes.
-      // El paso 39 lo cambia por la búsqueda de texto completo de PostgreSQL.
-      where.AND = terms.map((term) => ({
-        OR: [
-          { name: { contains: term, mode: 'insensitive' } },
-          { description: { contains: term, mode: 'insensitive' } },
-        ],
-      }));
+    const tsQuery = toTsQuery(query);
+    if (tsQuery) {
+      // Búsqueda de texto completo con el índice GIN "products_search_idx" (paso 39).
+      // Prisma no sabe expresar "@@ to_tsquery", así que esta parte es SQL propio.
+      // La plantilla ${} envía tsQuery y category como PARÁMETROS ($1, $2), nunca
+      // pegados al texto del SQL: así no hay inyección posible.
+      const matches = await this.prisma.$queryRaw<{ id: string }[]>`
+        SELECT id FROM products
+        WHERE products_search_document(name, description) @@ to_tsquery('simple', ${tsQuery})
+        ${category ? Prisma.sql`AND category = ${category}` : Prisma.empty}`;
+      // El resto (orden, páginas, total) lo sigue haciendo Prisma sobre esos ids.
+      where.id = { in: matches.map((m) => m.id) };
     }
 
     const [rows, total] = await this.prisma.$transaction([
@@ -114,14 +114,23 @@ function toDomain(row: ProductRow): Product {
 }
 
 /**
- * Parte lo que escribe el usuario en palabras sueltas: "Cable USB-C" → ["cable", "usb"].
- * Solo quedan letras y números, así que símbolos como "%", "_", "-" o "*" no
- * pueden cambiar el significado de la búsqueda. Como hacía FULLTEXT de MySQL,
- * descartamos las palabras de menos de 3 letras (el paso 39 lo revisa).
+ * Convierte lo que escribe el usuario en una consulta de texto completo de PostgreSQL.
+ * "Cable USB-C" → "cable:* & usb:* & c:*": todas las palabras (&), por prefijo (:*).
+ *
+ * - Solo quedan letras y números, así que los operadores de tsquery
+ *   (&, |, !, <->, :, *, paréntesis) que escriba el usuario no pueden
+ *   cambiar el significado de la búsqueda.
+ * - Quitamos las tildes ("audífonos" → "audifonos") igual que hace
+ *   unaccent() con los productos en la base.
+ * - A diferencia de FULLTEXT de MySQL, PostgreSQL no ignora las palabras
+ *   cortas: "c" de "USB-C" también cuenta.
  */
-export function toSearchTerms(query: string | undefined): string[] {
-  return (query ?? '')
+export function toTsQuery(query: string | undefined): string | null {
+  const terms = (query ?? '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
     .split(/[^\p{L}\p{N}]+/u)
-    .filter((term) => term.length >= 3);
+    .filter((term) => term.length > 0);
+  return terms.length > 0 ? terms.map((term) => `${term}:*`).join(' & ') : null;
 }
