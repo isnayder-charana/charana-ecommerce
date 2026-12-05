@@ -171,6 +171,7 @@ Los `.env` necesitan las claves de prueba de Stripe y los datos de Cognito: cada
 39. [Paso 37 (fase 4): prueba de punta a punta en producción](docs/pasos/37-prueba-en-produccion.md)
 40. [Paso 38: el catálogo pasa a PostgreSQL (en tu PC)](docs/pasos/38-postgres-local.md)
 41. [Paso 39: búsqueda de texto completo en PostgreSQL](docs/pasos/39-busqueda-postgres.md)
+42. [Paso 40: el CI dice "PostgreSQL" (y la regla de `main` también)](docs/pasos/40-ci-postgres.md)
 
 ## Créditos de las fotos
 

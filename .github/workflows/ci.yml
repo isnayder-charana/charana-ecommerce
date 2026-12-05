@@ -48,13 +48,11 @@ jobs:
         run: pnpm --filter @charanatech/web build
 
   integration:
-    name: Tests de integración (MySQL y DynamoDB)
+    name: Tests de integración (PostgreSQL y DynamoDB)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     # Las mismas imágenes de compose.yaml, como contenedores de servicio.
     services:
-      # El nombre del job no cambia todavía: el ruleset de main exige este check
-      # por nombre. El paso 40 lo renombra junto con el ruleset.
       postgres:
         image: postgres:18.7
         env:
