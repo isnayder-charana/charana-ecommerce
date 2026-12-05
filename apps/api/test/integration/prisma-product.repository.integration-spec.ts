@@ -82,7 +82,7 @@ describe('PrismaProductRepository (PostgreSQL)', () => {
   });
 
   describe('búsqueda', () => {
-    it('exige todas las palabras, en el nombre o la descripción', async () => {
+    it('usa la búsqueda de texto completo y exige todas las palabras', async () => {
       const usbc = await repo.search({ query: 'usb-c', page: 1, pageSize: 10 });
       expect(usbc.items.map((p) => p.sku.value).sort()).toEqual([
         'CT-CAB-001',
@@ -108,6 +108,40 @@ describe('PrismaProductRepository (PostgreSQL)', () => {
     it('ignora símbolos que cambiarían la búsqueda (%, _, *, -)', async () => {
       const result = await repo.search({ query: '-* "+ % _', page: 1, pageSize: 10 });
       expect(result.total).toBe(6);
+    });
+
+    it('no distingue mayúsculas ni tildes ("AUDIFONOS" encuentra "Audífonos")', async () => {
+      const result = await repo.search({ query: 'AUDIFONOS', page: 1, pageSize: 10 });
+      expect(result.items.map((p) => p.sku.value)).toEqual(['CT-AUD-001']);
+
+      const bateria = await repo.search({ query: 'bateria', page: 1, pageSize: 10 });
+      expect(bateria.items.map((p) => p.sku.value)).toEqual(['CT-AUD-001']); // "batería"
+    });
+
+    it('combina texto y categoría, y pagina sobre los resultados', async () => {
+      const usbc = await repo.search({ query: 'usb', category: 'cables', page: 1, pageSize: 10 });
+      expect(usbc.items.map((p) => p.sku.value)).toEqual(['CT-CAB-001']);
+
+      const page2 = await repo.search({ query: 'usb', page: 2, pageSize: 2 });
+      expect(page2.total).toBe(3);
+      expect(page2.items).toHaveLength(1);
+    });
+
+    it('sin coincidencias devuelve una página vacía', async () => {
+      const result = await repo.search({ query: 'impresora', page: 1, pageSize: 10 });
+      expect(result).toEqual({ items: [], total: 0 });
+    });
+
+    it('PostgreSQL puede usar el índice GIN para buscar', async () => {
+      // Con 6 filas PostgreSQL prefiere leer la tabla entera (es más rápido);
+      // desactivamos esa opción solo en esta transacción para ver si el índice sirve.
+      const plan = await prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`SET LOCAL enable_seqscan = off`;
+        return tx.$queryRaw<{ 'QUERY PLAN': string }[]>`
+          EXPLAIN SELECT id FROM products
+          WHERE products_search_document(name, description) @@ to_tsquery('simple', 'cable:*')`;
+      });
+      expect(plan.map((row) => row['QUERY PLAN']).join('\n')).toContain('products_search_idx');
     });
   });
 
