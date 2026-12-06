@@ -69,17 +69,16 @@ variable "db_password" {
   }
 }
 
-# Paso 41: la conexión a PostgreSQL en Neon. Se usa en el paso 42, cuando el
-# parámetro /charanatech/prod/database-url deja de apuntar a RDS.
+# Paso 41: la conexión a PostgreSQL en Neon. Desde el paso 42 es la que usa la
+# API (parámetro /charanatech/prod/database-url). Obligatoria.
 variable "neon_database_url" {
   description = "Cadena POOLED de Neon (host con -pooler) con ?sslmode=verify-full. La da la consola de Neon en Connect."
   type        = string
   sensitive   = true
   ephemeral   = true
-  default     = null
 
   validation {
-    condition = var.neon_database_url == null || can(regex(
+    condition = can(regex(
       "^postgresql://[^:/@]+:[^@]+@[^/]+-pooler\\.[^/]+/[^?]+\\?(.*&)?sslmode=verify-full(&.*)?$",
       var.neon_database_url,
     ))
