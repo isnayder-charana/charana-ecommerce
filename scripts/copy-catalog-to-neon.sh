@@ -60,7 +60,9 @@ docker_net=()
 if [[ -n "${MYSQL_CA_FILE:-}" ]]; then
   cp "$MYSQL_CA_FILE" "$workdir/mysql-ca.pem"
 else
-  curl --fail --silent --show-error --max-time 30 -o "$workdir/mysql-ca.pem" "$RDS_CA_URL"
+  # Redirección de bash y no "curl -o": en Git Bash, curl.exe es un programa de
+  # Windows y no siempre entiende rutas /tmp/... (curl: (23) error on write).
+  curl --fail --silent --show-error --max-time 30 "$RDS_CA_URL" >"$workdir/mysql-ca.pem"
 fi
 
 # Corre una consulta en MySQL con TLS verificado (VERIFY_IDENTITY, como en el
