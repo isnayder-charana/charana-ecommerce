@@ -26,7 +26,8 @@ export MSYS_NO_PATHCONV=1
 MYSQL_IMAGE=mysql:8.4.13
 POSTGRES_IMAGE=postgres:18.7-alpine # la variante alpine trae las autoridades públicas
 RDS_CA_URL=https://truststore.pki.rds.amazonaws.com/us-east-2/us-east-2-bundle.pem
-COLUMNS="id, sku, name, description, category, price_cents, currency, stock, image_url, version, created_at, updated_at"
+# No se llama COLUMNS: bash reescribe esa variable con el ancho de la terminal.
+PRODUCT_COLUMNS="id, sku, name, description, category, price_cents, currency, stock, image_url, version, created_at, updated_at"
 
 # --- 1. Leer la URL de MySQL ------------------------------------------------
 re='^mysql://([^:/@]+):([^@]+)@([^:/]+)(:([0-9]+))?/([^?]+)'
@@ -60,7 +61,9 @@ docker_net=()
 if [[ -n "${MYSQL_CA_FILE:-}" ]]; then
   cp "$MYSQL_CA_FILE" "$workdir/mysql-ca.pem"
 else
-  curl --fail --silent --show-error --max-time 30 -o "$workdir/mysql-ca.pem" "$RDS_CA_URL"
+  # Redirección de bash y no "curl -o": en Git Bash, curl.exe es un programa de
+  # Windows y no siempre entiende rutas /tmp/... (curl: (23) error on write).
+  curl --fail --silent --show-error --max-time 30 "$RDS_CA_URL" >"$workdir/mysql-ca.pem"
 fi
 
 # Corre una consulta en MySQL con TLS verificado (VERIFY_IDENTITY, como en el
@@ -106,7 +109,7 @@ echo "    $(wc -l <"$workdir/products.tsv" | tr -d ' ') filas exportadas"
 # --- 4. Importar en Neon ----------------------------------------------------
 # \copy es una sola operación: o entran todas las filas o ninguna.
 echo "3/4 Importando en PostgreSQL (Neon)..."
-psql_run -c "\\copy products ($COLUMNS) FROM STDIN WITH (FORMAT text, NULL 'NULL')" \
+psql_run -c "\\copy products ($PRODUCT_COLUMNS) FROM STDIN WITH (FORMAT text, NULL 'NULL')" \
   <"$workdir/products.tsv"
 
 # --- 5. Comparar las dos bases ----------------------------------------------
