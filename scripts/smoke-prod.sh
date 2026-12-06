@@ -64,9 +64,9 @@ fi
 code=$(http "$API_URL/api/products")
 total=$(grep -o '"total":[0-9]*' "$body_file" | head -1 | cut -d: -f2)
 if [[ "$code" == 200 && "${total:-0}" -ge 1 ]]; then
-  ok "el catálogo sale de MySQL ($total productos)"
+  ok "el catálogo sale de PostgreSQL ($total productos)"
 else
-  fail "el catálogo no responde: HTTP $code" "¿RDS está apagada? aws rds describe-db-instances --query 'DBInstances[].DBInstanceStatus' --profile charanatech"
+  fail "el catálogo no responde: HTTP $code" "¿Neon suspendido o sin horas de cómputo? Revisa console.neon.tech (Monitoring) y los logs de la Lambda charanatech-api"
 fi
 
 image_url=$(grep -o '"imageUrl":"[^"]*"' "$body_file" | head -1 | cut -d'"' -f4)

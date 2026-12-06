@@ -13,13 +13,14 @@ locals {
 
 resource "aws_ssm_parameter" "database_url" {
   name        = "${local.ssm_prefix}/database-url"
-  description = "DATABASE_URL de la API (MySQL en RDS)"
+  description = "DATABASE_URL de la API (PostgreSQL en Neon, cadena pooled)"
   type        = "SecureString"
-  # sslcert: el certificado de RDS que viene dentro de la imagen Docker (paso 30).
-  # sslaccept=strict: si el servidor no presenta un certificado firmado por esa
-  # CA y con ese nombre, la API se niega a conectar.
-  value_wo         = "mysql://${aws_db_instance.main.username}:${var.db_password}@${aws_db_instance.main.address}:${aws_db_instance.main.port}/${aws_db_instance.main.db_name}?sslcert=/app/certs/rds-ca.pem&sslaccept=strict"
-  value_wo_version = var.secrets_version
+  # Paso 42: el catálogo se mudó de RDS (MySQL) a Neon (PostgreSQL). La cadena
+  # pooled pasa por PgBouncer y lleva sslmode=verify-full (ver paso 41).
+  value_wo = var.neon_database_url
+  # +1 solo para este parámetro: así Terraform reenvía la URL nueva sin tocar
+  # los demás secretos ni la contraseña de RDS (que todavía existe).
+  value_wo_version = var.secrets_version + 1
 }
 
 resource "aws_ssm_parameter" "internal_api_key" {

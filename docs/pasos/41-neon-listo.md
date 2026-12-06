@@ -64,7 +64,7 @@ Todo en **Git Bash**, salvo la consola de Neon.
 
 ### 1. Crear el proyecto en Neon
 
-1. Entra en [console.neon.tech](https://console.neon.tech) y crea una cuenta (puedes usar tu cuenta de GitHub).
+1. Entra en [console.neon.tech](https://console.neon.tech) y crea una cuenta (puedes usar tu cuenta de GitHub). Si al terminar te ofrece comandos `neon init` / `neon env pull`, no hacen falta: escriben las cadenas en un `.env` y aquí las usamos solo cuando hacen falta. Elige ir a la consola.
 2. **New Project**:
    - **Project name**: `charanatech`
    - **Postgres version**: **18** (la misma que `compose.yaml`)
@@ -94,31 +94,50 @@ pnpm install
 
 ### 4. Crear las tablas en Neon (cadena directa)
 
+Corre estos comandos **de uno en uno** (si pegas varios juntos, `read` se traga la línea siguiente y la variable queda vacía):
+
 ```bash
 cd apps/api
-read -rs NEON_DIRECT    # pega la cadena DIRECTA y pulsa Enter (no se ve al escribir)
-DATABASE_URL="$NEON_DIRECT" pnpm db:deploy
 ```
 
-`read -rs` guarda la cadena en una variable sin mostrarla ni dejarla en el historial de Git Bash.
+```bash
+read -rs NEON_DIRECT
+```
+
+Pega la cadena **directa** y pulsa Enter. No se ve nada al pegar: `read -rs` guarda la cadena en una variable sin mostrarla ni dejarla en el historial de Git Bash. Comprueba que se guardó (muestra cuántos caracteres tiene, no la contraseña):
+
+```bash
+echo ${#NEON_DIRECT}
+```
+
+Debe salir un número de más de 100. Si sale `0`, repite el `read`.
+
+```bash
+DATABASE_URL="$NEON_DIRECT" pnpm db:deploy
+```
 
 Esperado: `Applying migration 20261205000000_init_postgres`, `Applying migration 20261205210000_product_search` y `All migrations have been successfully applied.` La primera vez puede tardar unos segundos más: Neon se está despertando.
 
 ### 5. Mirar la base por dentro
 
 ```bash
-docker run --rm postgres:18.7 \
+docker run --rm postgres:18.7-alpine \
   psql "$NEON_DIRECT&sslrootcert=system" -c '\d products'
 ```
 
-`sslrootcert=system` le dice a `psql` que confíe en las autoridades públicas del sistema (con `verify-full` las necesita). Debes ver la tabla con sus 3 `CHECK` y el índice `products_search_idx`, igual que en tu PC.
+`sslrootcert=system` le dice a `psql` que confíe en las autoridades públicas del sistema (con `verify-full` las necesita). Usamos la variante **alpine** de la imagen porque la normal (`postgres:18.7`) no trae esas autoridades instaladas y falla con `certificate verify failed`. Debes ver la tabla con sus 3 `CHECK` y el índice `products_search_idx`, igual que en tu PC.
 
 ### 6. La API de tu PC contra Neon (cadena pooled)
 
 Esto prueba lo mismo que hará la Lambda: pooled, `verify-full` y despertar la base.
 
 ```bash
-read -rs NEON_POOLED    # pega la cadena POOLED
+read -rs NEON_POOLED
+```
+
+Pega la cadena **pooled** y pulsa Enter. Luego:
+
+```bash
 DATABASE_URL="$NEON_POOLED" PERSISTENCE=database pnpm dev
 ```
 
