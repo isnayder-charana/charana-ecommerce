@@ -20,7 +20,9 @@ const usesDatabase = (config: ConfigService<Env, true>) =>
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>): PrismaClient | null => {
         const url = config.get('DATABASE_URL', { infer: true });
-        return usesDatabase(config) && url ? createPrismaClient(url) : null;
+        return usesDatabase(config) && url
+          ? createPrismaClient(url, config.get('DATABASE_POOL_MAX', { infer: true }))
+          : null;
       },
     },
     {

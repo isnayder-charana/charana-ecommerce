@@ -19,6 +19,11 @@ stripe_webhook_secret = "whsec_..."
 # La etiqueta de la imagen que subiste a ECR (git rev-parse --short HEAD).
 api_image_tag = "abc1234"
 
+# --- Paso 41 ---
+# Neon → tu proyecto → Connect → "Connection pooling" ACTIVADO → copia la cadena
+# y cambia sslmode=require por sslmode=verify-full.
+neon_database_url = "postgresql://neondb_owner:...@ep-xxxx-pooler.us-east-2.aws.neon.tech/neondb?sslmode=verify-full&channel_binding=require"
+
 # --- Paso 31 ---
 # La etiqueta de la imagen de los workers (la imprime scripts/ecr-push.sh workers).
 workers_image_tag = "abc1234"

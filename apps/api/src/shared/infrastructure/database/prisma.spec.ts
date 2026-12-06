@@ -14,6 +14,11 @@ describe('pgConfigFromUrl', () => {
     expect(pgConfigFromUrl(url).connectionString).toBe(url);
   });
 
+  it('limita las conexiones del pool cuando se indica', () => {
+    expect(pgConfigFromUrl('postgresql://u:p@h/db', 2).max).toBe(2);
+    expect(pgConfigFromUrl('postgresql://u:p@h/db')).not.toHaveProperty('max');
+  });
+
   it('espera como máximo 10 s a que la base acepte la conexión', () => {
     expect(CONNECTION_TIMEOUT_MS).toBe(10_000);
   });
