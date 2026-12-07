@@ -35,38 +35,15 @@ variable "google_client_secret" {
   sensitive   = true # Terraform no lo muestra en el plan ni en la consola
 }
 
-# --- Paso 29: base de datos y secretos ----------------------------------------
+# --- Paso 29: secretos ---------------------------------------------------------
 # `ephemeral = true`: Terraform usa el valor durante plan/apply y no lo guarda
 # en ningún lado (ni en el estado ni en el plan). Solo puede ir a argumentos
-# "write-only" como `password_wo` o `value_wo`.
-
-variable "db_allowed_cidrs" {
-  description = "IPs que pueden conectarse a MySQL, en formato CIDR (tu IP pública con /32)."
-  type        = list(string)
-
-  validation {
-    condition     = alltrue([for cidr in var.db_allowed_cidrs : can(cidrhost(cidr, 0))])
-    error_message = "Cada valor debe ser un CIDR válido, por ejemplo 190.12.34.56/32."
-  }
-}
+# "write-only" como `value_wo`.
 
 variable "secrets_version" {
   description = "Súbelo en 1 para volver a enviar a AWS los secretos de abajo (rotarlos)."
   type        = number
-  default     = 2 # paso 30: DATABASE_URL ahora exige TLS con el certificado de RDS
-}
-
-variable "db_password" {
-  description = "Contraseña del usuario charanatech de MySQL. Genérala con: openssl rand -hex 20 (40 caracteres; RDS acepta como máximo 41)"
-  type        = string
-  sensitive   = true
-  ephemeral   = true
-  default     = null
-
-  validation {
-    condition     = var.db_password == null || can(regex("^[A-Za-z0-9]{24,41}$", var.db_password))
-    error_message = "Usa entre 24 y 41 letras o números (RDS no acepta más de 41, y sin símbolos porque van dentro de una URL)."
-  }
+  default     = 2 # paso 30: se subió a 2 al exigir TLS a la base (era RDS; desde el paso 43, solo Neon)
 }
 
 # Paso 41: la conexión a PostgreSQL en Neon. Desde el paso 42 es la que usa la

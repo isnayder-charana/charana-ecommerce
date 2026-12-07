@@ -28,13 +28,13 @@ Stripe está en **modo de prueba**: no se cobra nada y la tienda nunca ve los da
 
 ## Qué hay detrás
 
-| Área                | Qué usé                                                                                                                                                                                            |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tienda**          | Next.js 16 (App Router, Server Actions), Tailwind, TanStack Query, React Hook Form + Zod, login con Cognito (correo o Google)                                                                      |
-| **API (OrderHub)**  | NestJS con arquitectura hexagonal y DDD, Prisma + MySQL para el catálogo y el stock, DynamoDB para pedidos, Stripe Checkout con webhook firmado                                                    |
-| **Eventos**         | Patrón outbox, EventBridge, SQS con DLQ, workers en Lambda idempotentes, correos con SES, alarmas con CloudWatch y SNS                                                                             |
-| **Infraestructura** | Terraform con estado remoto en S3; API y workers en Lambda (imágenes Docker), API Gateway, RDS, CloudFront + S3 para las fotos, secretos en SSM                                                    |
-| **Calidad y CI/CD** | Vitest y Jest con cobertura mínima del 80 %, tests de integración contra MySQL y DynamoDB reales, GitHub Actions en cada pull request, despliegue con OIDC (sin claves de AWS) y aprobación manual |
+| Área                | Qué usé                                                                                                                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tienda**          | Next.js 16 (App Router, Server Actions), Tailwind, TanStack Query, React Hook Form + Zod, login con Cognito (correo o Google)                                                                           |
+| **API (OrderHub)**  | NestJS con arquitectura hexagonal y DDD, Prisma + PostgreSQL (Neon) para el catálogo y el stock, con búsqueda de texto completo, DynamoDB para pedidos, Stripe Checkout con webhook firmado             |
+| **Eventos**         | Patrón outbox, EventBridge, SQS con DLQ, workers en Lambda idempotentes, correos con SES, alarmas con CloudWatch y SNS                                                                                  |
+| **Infraestructura** | Terraform con estado remoto en S3; API y workers en Lambda (imágenes Docker), API Gateway, CloudFront + S3 para las fotos, secretos en SSM                                                              |
+| **Calidad y CI/CD** | Vitest y Jest con cobertura mínima del 80 %, tests de integración contra PostgreSQL y DynamoDB reales, GitHub Actions en cada pull request, despliegue con OIDC (sin claves de AWS) y aprobación manual |
 
 Cada decisión está explicada, paso a paso, en la [bitácora](#bitácora-de-aprendizaje).
 
@@ -61,7 +61,7 @@ flowchart LR
   web -- "REST + JWT" --> apigw["API Gateway"] --> api["OrderHub API<br/>NestJS · Lambda"]
   web -- "pagar" --> stripe[Stripe Checkout]
   stripe -- "webhook firmado" --> apigw
-  api --> mysql[("RDS MySQL<br/>catálogo y stock")]
+  api --> pg[("PostgreSQL · Neon<br/>catálogo y stock")]
   api --> dynamo[("DynamoDB<br/>pedidos + outbox")]
   dynamo -- "Streams → Lambda<br/>relé del outbox" --> bus{{"EventBridge<br/>bus charanatech"}}
   bus --> qn["SQS<br/>notifications"]
@@ -99,13 +99,13 @@ Todo corre en una cuenta de AWS con créditos y un límite de gasto activo.
 
 | Qué                                                                   | Al mes, aprox.                   |
 | --------------------------------------------------------------------- | -------------------------------- |
-| RDS MySQL `db.t4g.micro` encendida (instancia, disco e IPv4)          | USD 18                           |
+| PostgreSQL en Neon (plan gratuito, se duerme sin uso)                 | Gratis                           |
 | Lambda, API Gateway, DynamoDB, SQS, EventBridge, SES, CloudFront, ECR | Centavos (dentro de lo gratuito) |
 | CloudWatch: 3 alarmas                                                 | USD 0.30                         |
 | Vercel Hobby y GitHub Actions (repo público)                          | Gratis                           |
-| **Total**                                                             | **≈ USD 19**                     |
+| **Total**                                                             | **≈ USD 0.30**                   |
 
-Lo único caro es la base de datos siempre encendida. Lo demás cobra por uso, y una demo casi no lo usa.
+Hasta el paso 42 la base era MySQL en RDS (≈ USD 18 al mes, siempre encendida). Neon cobra por uso y se duerme cuando nadie compra, así que la demo cuesta casi nada. La primera visita tras un rato sin uso tarda un segundo más mientras Neon despierta.
 
 ## Correr en tu PC
 
@@ -174,6 +174,7 @@ Los `.env` necesitan las claves de prueba de Stripe y los datos de Cognito: cada
 42. [Paso 40: el CI dice "PostgreSQL" (y la regla de `main` también)](docs/pasos/40-ci-postgres.md)
 43. [Paso 41: PostgreSQL en Neon, listo pero sin tráfico](docs/pasos/41-neon-listo.md)
 44. [Paso 42: el corte a Neon](docs/pasos/42-corte-a-neon.md)
+45. [Paso 43: adiós a RDS](docs/pasos/43-adios-rds.md)
 
 ## Créditos de las fotos
 
