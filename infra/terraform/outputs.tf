@@ -21,11 +21,6 @@ output "login_domain" {
 
 # --- Paso 29 --------------------------------------------------------------------
 
-output "db_host" {
-  description = "Dirección de MySQL en RDS (para conectarte con TLS)."
-  value       = aws_db_instance.main.address
-}
-
 output "dynamodb_table" {
   description = "DYNAMODB_TABLE en AWS."
   value       = aws_dynamodb_table.main.name
@@ -98,7 +93,7 @@ output "dlq_alarms" {
 # --- Paso 33 --------------------------------------------------------------------
 
 output "product_images_url" {
-  description = "PRODUCT_IMAGES_URL para `pnpm db:seed` contra RDS."
+  description = "PRODUCT_IMAGES_URL para `pnpm db:seed` (ver paso 33)."
   value       = "https://${aws_cloudfront_distribution.images.domain_name}/products"
 }
 

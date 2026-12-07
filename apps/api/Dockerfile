@@ -35,11 +35,6 @@ ENV NODE_ENV=production \
     AWS_LWA_PORT=8080 \
     AWS_LWA_READINESS_CHECK_PATH=/api/health
 
-# Autoridad que firma los certificados de RDS en us-east-2: la API solo confía
-# en ella para hablar con MySQL por TLS (DATABASE_URL ?sslcert=/app/certs/rds-ca.pem).
-ADD https://truststore.pki.rds.amazonaws.com/us-east-2/us-east-2-bundle.pem /app/certs/rds-ca.pem
-RUN chmod 755 /app/certs && chmod 644 /app/certs/rds-ca.pem
-
 COPY --from=build /out/package.json ./package.json
 COPY --from=build /out/node_modules ./node_modules
 COPY --from=build /repo/apps/api/dist ./dist

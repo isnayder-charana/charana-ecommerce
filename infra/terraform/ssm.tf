@@ -18,8 +18,9 @@ resource "aws_ssm_parameter" "database_url" {
   # Paso 42: el catálogo se mudó de RDS (MySQL) a Neon (PostgreSQL). La cadena
   # pooled pasa por PgBouncer y lleva sslmode=verify-full (ver paso 41).
   value_wo = var.neon_database_url
-  # +1 solo para este parámetro: así Terraform reenvía la URL nueva sin tocar
-  # los demás secretos ni la contraseña de RDS (que todavía existe).
+  # +1 solo para este parámetro: así Terraform reenvió la URL nueva sin tocar
+  # los demás secretos. (Paso 43: RDS ya no existe; el +1 se queda para que
+  # Terraform no vuelva a enviar la URL sin motivo.)
   value_wo_version = var.secrets_version + 1
 }
 
