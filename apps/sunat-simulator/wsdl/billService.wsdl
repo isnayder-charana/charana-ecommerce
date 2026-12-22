@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  WSDL del simulador de SUNAT (paso 44). Es el "contrato" del servicio SOAP:
+  dice qué operaciones hay, qué datos recibe cada una, qué devuelve y dónde vive.
+  Está inspirado en el billService de SUNAT, pero simplificado y escrito a mano
+  para leerlo de abajo hacia arriba:
+
+    service  → DÓNDE está (la URL)
+    binding  → CÓMO se habla (SOAP 1.1 sobre HTTP, estilo document/literal)
+    portType → QUÉ operaciones ofrece (sendBill)
+    message  → qué mensaje entra y cuál sale
+    types    → la forma exacta de cada mensaje (XML Schema)
+-->
+<wsdl:definitions
+    name="billService"
+    targetNamespace="http://service.sunat.gob.pe"
+    xmlns:tns="http://service.sunat.gob.pe"
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <!-- 1. types: los elementos XML que viajan dentro del <soap:Body>. -->
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://service.sunat.gob.pe" elementFormDefault="unqualified">
+      <xsd:element name="sendBill">
+        <xsd:complexType>
+          <xsd:sequence>
+            <!-- RUC-TIPO-SERIE-NÚMERO.zip, por ejemplo 20000000001-03-B001-00000001.zip -->
+            <xsd:element name="fileName" type="xsd:string"/>
+            <!-- El ZIP con el XML del comprobante, en base64. -->
+            <xsd:element name="contentFile" type="xsd:base64Binary"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="sendBillResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <!-- La constancia de recepción (CDR): otro ZIP en base64. -->
+            <xsd:element name="applicationResponse" type="xsd:base64Binary"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+
+  <!-- 2. message: cada mensaje tiene una sola parte, el elemento de arriba. -->
+  <wsdl:message name="sendBillRequest">
+    <wsdl:part name="parameters" element="tns:sendBill"/>
+  </wsdl:message>
+  <wsdl:message name="sendBillResponse">
+    <wsdl:part name="parameters" element="tns:sendBillResponse"/>
+  </wsdl:message>
+
+  <!-- 3. portType: la "interfaz" del servicio, sin decir aún cómo se transporta. -->
+  <wsdl:portType name="billService">
+    <wsdl:operation name="sendBill">
+      <wsdl:input message="tns:sendBillRequest"/>
+      <wsdl:output message="tns:sendBillResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <!-- 4. binding: la interfaz de arriba, hablada con SOAP 1.1 sobre HTTP. -->
+  <wsdl:binding name="BillServicePortBinding" type="tns:billService">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="sendBill">
+      <soap:operation soapAction="urn:sendBill"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <!-- 5. service: la dirección. El cliente puede cambiarla (tests, otro puerto). -->
+  <wsdl:service name="billService">
+    <wsdl:port name="BillServicePort" binding="tns:BillServicePortBinding">
+      <soap:address location="http://localhost:8085/billService"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

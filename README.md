@@ -45,7 +45,8 @@ charanatech/
 ├─ apps/
 │  ├─ web/       # Next.js 16 (tienda, Vercel)
 │  ├─ api/       # NestJS hexagonal + DDD (OrderHub, Lambda)
-│  └─ workers/   # Lambdas que consumen eventos (SQS)
+│  ├─ workers/   # Lambdas que consumen eventos (SQS)
+│  └─ sunat-simulator/  # Servicio SOAP que imita a SUNAT (solo local, paso 44)
 ├─ infra/        # Terraform (AWS)
 ├─ scripts/      # ecr-push.sh y smoke-prod.sh
 └─ docs/pasos/   # Bitácora: qué se hizo en cada paso y por qué
@@ -175,6 +176,7 @@ Los `.env` necesitan las claves de prueba de Stripe y los datos de Cognito: cada
 43. [Paso 41: PostgreSQL en Neon, listo pero sin tráfico](docs/pasos/41-neon-listo.md)
 44. [Paso 42: el corte a Neon](docs/pasos/42-corte-a-neon.md)
 45. [Paso 43: adiós a RDS](docs/pasos/43-adios-rds.md)
+46. [Paso 44 (facturación, solo local): un simulador de SUNAT con SOAP](docs/pasos/44-simulador-sunat.md)
 
 ## Créditos de las fotos
 
