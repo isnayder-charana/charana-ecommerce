@@ -27,3 +27,6 @@ backend.hcl
 # Reportes de Playwright (fase 5)
 playwright-report/
 test-results/
+
+# Certificados descargados a mano (por ejemplo, el de RDS del paso 29): nunca van al repo.
+*.pem
