@@ -78,6 +78,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @charanatech/api test:integration
       - run: pnpm --filter @charanatech/workers test:integration
+      # Facturación (paso 45): su propia base, en el mismo contenedor de PostgreSQL.
+      - name: Crear la base de tests de facturación
+        env:
+          PGPASSWORD: charanatech
+        run: psql -h localhost -U charanatech -d charanatech_test -c "CREATE DATABASE charanatech_billing_test"
+      - run: pnpm --filter @charanatech/billing test:integration
 
   terraform:
     name: Terraform (formato y validación)

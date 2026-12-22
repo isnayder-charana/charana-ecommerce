@@ -1,0 +1,33 @@
+{
+  "name": "@charanatech/billing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Microservicio de facturación electrónica: emite boletas de los pedidos pagados y las envía a SUNAT por SOAP. Solo corre en local.",
+  "type": "module",
+  "scripts": {
+    "postinstall": "prisma generate",
+    "build": "swc src -d dist --strip-leading-paths --ignore \"**/*.spec.ts\"",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:cov": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage",
+    "test:integration": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config jest.integration.config.js --runInBand",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "invoice:demo": "pnpm build && node --env-file-if-exists=.env dist/scripts/issue-demo.js"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@swc/cli": "0.8.2",
+    "@swc/core": "1.16.22",
+    "@swc/jest": "0.2.39",
+    "@types/jest": "30.0.0",
+    "@types/pg": "8.23.1",
+    "jest": "30.5.2",
+    "prisma": "7.10.1"
+  }
+}
