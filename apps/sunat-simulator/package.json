@@ -1,0 +1,31 @@
+{
+  "name": "@charanatech/sunat-simulator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Simulador SOAP de SUNAT (sendBill) para probar la facturación electrónica en local. Nunca se despliega.",
+  "type": "module",
+  "scripts": {
+    "build": "swc src -d dist --strip-leading-paths --ignore \"**/*.spec.ts\"",
+    "dev": "pnpm build && pnpm --filter . run --parallel \"/^dev:/\"",
+    "dev:compile": "swc src -d dist --strip-leading-paths --ignore \"**/*.spec.ts\" --watch",
+    "dev:run": "node --env-file-if-exists=.env --watch dist/main.js",
+    "start": "node --env-file-if-exists=.env dist/main.js",
+    "send-sample": "pnpm build && node dist/scripts/send-sample.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:cov": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage"
+  },
+  "dependencies": {
+    "fast-xml-parser": "5.12.1",
+    "fflate": "0.8.4",
+    "soap": "1.15.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@swc/cli": "0.8.2",
+    "@swc/core": "1.16.22",
+    "@swc/jest": "0.2.39",
+    "@types/jest": "30.0.0",
+    "jest": "30.5.2"
+  }
+}
