@@ -17,6 +17,7 @@ crash.log
 .DS_Store
 Thumbs.db
 apps/api/src/generated/
+apps/billing/src/generated/
 
 # Terraform: configuración del backend con tu cuenta y perfil (paso 28)
 backend.hcl

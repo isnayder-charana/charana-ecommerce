@@ -1,0 +1,56 @@
+// Base de datos del microservicio de facturación (paso 45).
+// Como en la API, las reglas viven en el dominio (Invoice); aquí solo los datos planos.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// El último número usado de cada serie. Se incrementa DENTRO de la transacción que
+/// crea la boleta: si esa transacción falla, el incremento también se deshace (sin huecos).
+model InvoiceSeries {
+  series     String @id @db.VarChar(4)
+  lastNumber Int    @map("last_number")
+
+  @@map("invoice_series")
+}
+
+model Invoice {
+  id                 String   @id @db.Uuid
+  /// Un pedido, una boleta: la base lo garantiza aunque dos procesos lo intenten a la vez.
+  orderId            String   @unique @map("order_id") @db.VarChar(64)
+  series             String   @db.VarChar(4)
+  number             Int
+  currency           String   @db.Char(3)
+  /// Las líneas no cambian después de emitir: se guardan como JSON (una "foto").
+  lines              Json
+  lineExtensionCents Int      @map("line_extension_cents")
+  taxCents           Int      @map("tax_cents")
+  payableCents       Int      @map("payable_cents")
+  /// PENDING, ACCEPTED o REJECTED (ver InvoiceStatus en el dominio).
+  status             String   @db.VarChar(16)
+  issuedAt           DateTime @map("issued_at") @db.Timestamptz(3)
+  /// Envíos a SUNAT que fallaron por un problema temporal (paso 47).
+  attempts           Int      @default(0)
+  lastError          String?  @map("last_error") @db.Text
+  /// Respuesta de SUNAT: código y descripción (aceptada o motivo del rechazo).
+  sunatCode          String?  @map("sunat_code") @db.VarChar(8)
+  sunatMessage       String?  @map("sunat_message") @db.Text
+  /// Lo que se envió y la constancia recibida (paso 46), para poder mostrarlos.
+  xml                String?  @db.Text
+  cdrXml             String?  @map("cdr_xml") @db.Text
+  /// Bloqueo optimista, como en el catálogo.
+  version            Int      @default(1)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  /// La serie y el número identifican la boleta ante SUNAT: nunca se repiten.
+  @@unique([series, number])
+  @@map("invoices")
+}
