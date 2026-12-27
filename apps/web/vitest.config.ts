@@ -28,6 +28,7 @@ export default defineConfig({
         'src/features/auth/test-helpers.tsx',
         'src/features/orders/test-utils.tsx',
         'src/features/orders/checkout.actions.ts',
+        'src/features/orders/invoice.actions.ts',
         // Cambia de página (window.location): los tests la reemplazan.
         'src/lib/navigation.ts',
       ],

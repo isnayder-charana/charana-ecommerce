@@ -1,4 +1,5 @@
 import type { Order } from '@/features/orders/order';
+import type { Invoice } from '@/features/orders/invoice';
 import type { Product, ProductList } from '@/features/catalog/product';
 
 /** Producto de ejemplo para los tests. `overrides` cambia solo lo que el test necesita. */
@@ -47,6 +48,23 @@ export function anOrder(overrides: Partial<Order> = {}): Order {
     total: { cents: 17998, currency: 'USD' },
     history: [{ status: 'PENDING_PAYMENT', at: '2026-11-13T23:13:00.000Z' }],
     createdAt: '2026-11-13T23:13:00.000Z',
+    ...overrides,
+  };
+}
+
+/** Boleta de ejemplo con la forma de InvoiceView de billing (paso 48). */
+export function anInvoice(overrides: Partial<Invoice> = {}): Invoice {
+  return {
+    documentId: 'B001-00000012',
+    orderId: anOrder().id,
+    status: 'ACCEPTED',
+    issuedAt: '2026-12-27T15:00:00.000Z',
+    currency: 'USD',
+    totals: { lineExtensionCents: 15253, taxCents: 2745, payableCents: 17998 },
+    attempts: 0,
+    sunat: { code: '0', message: 'La Boleta numero B001-00000012, ha sido aceptada' },
+    xml: '<Invoice>…</Invoice>',
+    cdrXml: '<ApplicationResponse>…</ApplicationResponse>',
     ...overrides,
   };
 }

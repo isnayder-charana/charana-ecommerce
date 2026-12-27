@@ -21,6 +21,8 @@ const envSchema = z.object({
   AWS_REGION: z.string().min(1).default('us-east-2'),
   SQS_ENDPOINT: z.url().optional(),
   BILLING_QUEUE: z.string().min(1).default('charanatech-billing'),
+  // Ruta GET /invoices/{orderId} (paso 48), con la forma de API Gateway.
+  BILLING_HTTP_PORT: z.coerce.number().int().min(1).max(65_535).default(8086),
 });
 export type BillingEnv = z.infer<typeof envSchema>;
 

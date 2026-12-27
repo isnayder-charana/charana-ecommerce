@@ -49,7 +49,7 @@ charanatech/
 │  ├─ billing/   # Facturación electrónica: boletas a SUNAT por SOAP (solo local, pasos 45-48)
 │  └─ sunat-simulator/  # Servicio SOAP que imita a SUNAT (solo local, paso 44)
 ├─ infra/        # Terraform (AWS)
-├─ scripts/      # ecr-push.sh y smoke-prod.sh
+├─ scripts/      # ecr-push.sh, smoke-prod.sh y billing-e2e.sh
 └─ docs/pasos/   # Bitácora: qué se hizo en cada paso y por qué
 ```
 
@@ -130,6 +130,31 @@ pnpm check                                    # formato, lint, tipos y tests
 
 Los `.env` necesitan las claves de prueba de Stripe y los datos de Cognito: cada guía de la bitácora explica de dónde sale cada valor.
 
+### Facturación electrónica, solo local
+
+Cada pedido pagado recibe una **boleta electrónica** que se envía por **SOAP** a un simulador de SUNAT, con reintentos por SQS y su propia base PostgreSQL. Es una práctica de integración con un servicio SOAP: **no está en producción** (en Vercel no aparece).
+
+```
+OrderPaid ─▶ EventBridge ─▶ SQS charanatech-billing (DLQ tras 5 intentos)
+                                  │
+                                  ▼
+                       apps/billing ──SOAP sendBill (UBL → ZIP → base64)──▶ apps/sunat-simulator
+                         │   ▲                                   ◀── CDR (constancia) o SOAP Fault
+                         ▼   │
+            PostgreSQL charanatech_billing      GET /invoices/{orderId} ◀── tienda (solo si existe BILLING_URL)
+```
+
+```bash
+cp apps/billing/.env.example apps/billing/.env
+cp apps/sunat-simulator/.env.example apps/sunat-simulator/.env
+echo 'BILLING_URL=http://localhost:8086' >> apps/web/.env
+pnpm --filter @charanatech/billing db:deploy
+pnpm dev                     # también enciende el simulador (8085) y billing (8086)
+scripts/billing-e2e.sh       # en otra terminal: cola → boleta → SOAP → CDR
+```
+
+Paso a paso en las guías [44](docs/pasos/44-simulador-sunat.md) a [48](docs/pasos/48-ver-boleta.md).
+
 ## Bitácora de aprendizaje
 
 1. [Paso 1: esqueleto del monorepo](docs/pasos/01-monorepo.md)
@@ -181,6 +206,7 @@ Los `.env` necesitan las claves de prueba de Stripe y los datos de Cognito: cada
 47. [Paso 45: el dominio de facturación y su propia base PostgreSQL](docs/pasos/45-dominio-facturacion.md)
 48. [Paso 46: el cliente SOAP que envía la boleta a SUNAT](docs/pasos/46-cliente-soap.md)
 49. [Paso 47: la cola de facturación, con reintentos y DLQ](docs/pasos/47-cola-facturacion.md)
+50. [Paso 48: ver la boleta en "Mis pedidos" y la prueba de punta a punta](docs/pasos/48-ver-boleta.md)
 
 ## Créditos de las fotos
 

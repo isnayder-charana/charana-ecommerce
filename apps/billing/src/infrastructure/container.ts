@@ -1,4 +1,5 @@
 import { BillPaidOrderUseCase } from '../application/bill-paid-order.use-case.js';
+import { GetInvoiceUseCase } from '../application/get-invoice.use-case.js';
 import { IssueInvoiceUseCase } from '../application/issue-invoice.use-case.js';
 import { SendInvoiceUseCase } from '../application/send-invoice.use-case.js';
 import type { BillingEnv } from './env.js';
@@ -23,5 +24,12 @@ export function buildBilling(env: BillingEnv) {
     }),
     { ruc: env.SUNAT_RUC, name: env.ISSUER_NAME },
   );
-  return { prisma, invoices, issue, send, bill: new BillPaidOrderUseCase(issue, send) };
+  return {
+    prisma,
+    invoices,
+    issue,
+    send,
+    bill: new BillPaidOrderUseCase(issue, send),
+    getInvoice: new GetInvoiceUseCase(invoices),
+  };
 }
