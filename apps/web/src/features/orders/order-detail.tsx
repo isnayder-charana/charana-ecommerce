@@ -18,6 +18,7 @@ import {
   STATUS_LABELS,
 } from './order';
 import { OrderEmails } from './order-emails';
+import { OrderInvoice } from './order-invoice';
 import { OrderStatusBadge } from './order-status-badge';
 import { PayButton } from './pay-button';
 import { cancelOrder, isClientError, orderQuery } from './orders.queries';
@@ -155,6 +156,7 @@ export function OrderDetail({
             </span>
           </div>
         </section>
+        <OrderInvoice user={user} order={order} />
         <OrderEmails user={user} order={order} />
       </div>
 

@@ -14,6 +14,7 @@ describe('loadEnv', () => {
       ISSUER_NAME: 'CHARANATECH S.A.C. (DEMO)',
       AWS_REGION: 'us-east-2',
       BILLING_QUEUE: 'charanatech-billing',
+      BILLING_HTTP_PORT: 8086,
     });
   });
 
