@@ -180,6 +180,7 @@ Los `.env` necesitan las claves de prueba de Stripe y los datos de Cognito: cada
 46. [Paso 44 (facturación, solo local): un simulador de SUNAT con SOAP](docs/pasos/44-simulador-sunat.md)
 47. [Paso 45: el dominio de facturación y su propia base PostgreSQL](docs/pasos/45-dominio-facturacion.md)
 48. [Paso 46: el cliente SOAP que envía la boleta a SUNAT](docs/pasos/46-cliente-soap.md)
+49. [Paso 47: la cola de facturación, con reintentos y DLQ](docs/pasos/47-cola-facturacion.md)
 
 ## Créditos de las fotos
 
