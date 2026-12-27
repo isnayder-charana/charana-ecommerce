@@ -118,7 +118,15 @@ Esperado: `88 passed` en billing; la API y los workers con un test nuevo cada un
 pnpm dev
 ```
 
-`pnpm dev` ahora también enciende el simulador de SUNAT y billing. En el log debe aparecer `[billing] Escuchando charanatech-billing`. Compra algo en <http://localhost:3001> con la tarjeta `4242 4242 4242 4242`. Unos segundos después del pago:
+`pnpm dev` ahora también enciende el simulador de SUNAT y billing. En el log debe aparecer `[billing] Escuchando charanatech-billing`.
+
+En **otra terminal**, enciende el reenvío de avisos de Stripe (paso 20). Sin él, la API nunca se entera del pago: el pedido se queda en "Pendiente de pago" y billing no recibe nada.
+
+```bash
+stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.expired --forward-to localhost:3000/api/payments/webhook
+```
+
+Compra algo en <http://localhost:3001> con la tarjeta `4242 4242 4242 4242`. Unos segundos después del pago:
 
 ```
 [billing] B001-0000000N del pedido … (intento 1): ACCEPTED · 0 La Boleta numero B001-0000000N, ha sido aceptada
