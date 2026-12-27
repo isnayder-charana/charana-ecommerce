@@ -83,6 +83,13 @@ jobs:
         env:
           PGPASSWORD: charanatech
         run: psql -h localhost -U charanatech -d charanatech_test -c "CREATE DATABASE charanatech_billing_test"
+      # El cliente SOAP (paso 46) se prueba contra el simulador de SUNAT encendido.
+      - name: Encender el simulador de SUNAT
+        run: |
+          pnpm --filter @charanatech/sunat-simulator build
+          node apps/sunat-simulator/dist/main.js > sunat-simulator.log 2>&1 &
+          curl --silent --fail --retry 10 --retry-delay 1 --retry-all-errors \
+            "http://localhost:8085/billService?wsdl" > /dev/null
       - run: pnpm --filter @charanatech/billing test:integration
 
   terraform:

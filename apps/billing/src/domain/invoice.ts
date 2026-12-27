@@ -116,8 +116,11 @@ export class Invoice {
     return `${this.state.series}-${String(this.state.number).padStart(8, '0')}`;
   }
 
-  /** SUNAT respondió con un CDR de aceptación. */
-  accept(response: { code: string; message: string; xml: string; cdrXml: string }): void {
+  /**
+   * SUNAT la aceptó. `cdrXml` es null cuando SUNAT dice "ya estaba registrada" (1033):
+   * fue aceptada en un envío anterior cuya respuesta se perdió.
+   */
+  accept(response: { code: string; message: string; xml: string; cdrXml: string | null }): void {
     this.requirePending('aceptar');
     this.state = {
       ...this.state,
