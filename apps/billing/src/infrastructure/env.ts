@@ -17,6 +17,10 @@ const envSchema = z.object({
   SUNAT_SOL_PASSWORD: z.string().min(1).default('moddatos'),
   SUNAT_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
   ISSUER_NAME: z.string().min(1).default('CHARANATECH S.A.C. (DEMO)'),
+  // Cola de pedidos pagados (paso 47). En tu PC, la de LocalStack.
+  AWS_REGION: z.string().min(1).default('us-east-2'),
+  SQS_ENDPOINT: z.url().optional(),
+  BILLING_QUEUE: z.string().min(1).default('charanatech-billing'),
 });
 export type BillingEnv = z.infer<typeof envSchema>;
 

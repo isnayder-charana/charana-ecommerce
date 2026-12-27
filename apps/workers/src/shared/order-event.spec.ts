@@ -6,6 +6,13 @@ describe('parseOrderEvent', () => {
     expect(parseOrderEvent(sqsBody())).toEqual(orderEvent);
   });
 
+  it('acepta OrderPaid con las líneas del pedido (paso 47) y las ignora', () => {
+    const lines = [
+      { productId: 'p-1', sku: 'CT-AUD-001', name: 'Audífonos', quantity: 1, unitPriceCents: 5999 },
+    ];
+    expect(parseOrderEvent(sqsBody({ ...orderEvent, lines }))).toEqual(orderEvent);
+  });
+
   it('rechaza lo que no es JSON', () => {
     expect(() => parseOrderEvent('hola')).toThrow(new InvalidMessageError('El mensaje no es JSON'));
   });

@@ -28,7 +28,31 @@ export interface OrderEvent {
   customerEmail?: string;
   status: OrderStatus;
   total: { cents: number; currency: string };
+  /**
+   * Los productos del pedido, solo en OrderPaid (paso 47): la facturación
+   * necesita cada línea para la boleta. Es opcional para no romper a los
+   * consumidores que ya existen (los workers ignoran campos que no conocen).
+   */
+  lines?: OrderEventLine[];
 }
+
+export interface OrderEventLine {
+  productId: string;
+  sku: string;
+  name: string;
+  quantity: number;
+  /** Precio unitario con IGV, en centavos (la moneda es la de `total`). */
+  unitPriceCents: number;
+}
+
+const linesOf = (order: Order): OrderEventLine[] =>
+  order.toPrimitives().lines.map(({ productId, sku, name, quantity, unitPriceCents }) => ({
+    productId,
+    sku,
+    name,
+    quantity,
+    unitPriceCents,
+  }));
 
 /** Traduce los eventos de dominio de un pedido a eventos de integración. */
 export function toOrderEvents(
@@ -48,6 +72,7 @@ export function toOrderEvents(
       ...(order.customerEmail && { customerEmail: order.customerEmail }),
       status: order.status,
       total: { cents: order.total.cents, currency: order.total.currency },
+      ...(type === 'OrderPaid' && { lines: linesOf(order) }),
     };
   });
 }

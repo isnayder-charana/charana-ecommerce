@@ -17,6 +17,11 @@ export default {
     'src/**/*.ts',
     '!src/generated/**', // código generado por Prisma
     '!src/scripts/**',
+    // Puntos de entrada: solo conectan piezas (se prueban a mano con LocalStack).
+    '!src/local.ts',
+    '!src/lambda/**',
+    '!src/infrastructure/container.ts',
+    '!src/testing/**',
     // Hablan con PostgreSQL: los cubre `pnpm test:integration` (necesita Docker).
     '!src/**/prisma*.ts',
   ],

@@ -12,6 +12,8 @@ describe('loadEnv', () => {
       SUNAT_SOL_PASSWORD: 'moddatos',
       SUNAT_TIMEOUT_MS: 10_000,
       ISSUER_NAME: 'CHARANATECH S.A.C. (DEMO)',
+      AWS_REGION: 'us-east-2',
+      BILLING_QUEUE: 'charanatech-billing',
     });
   });
 

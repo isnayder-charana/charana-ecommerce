@@ -16,15 +16,16 @@ queue_url() { awslocal sqs get-queue-url --queue-name "$1" --query QueueUrl --ou
 # Una cola de trabajo con su cola de fallidos (DLQ). Después de 3 intentos fallidos,
 # SQS mueve el mensaje a la DLQ en vez de reintentarlo para siempre.
 # El segundo parámetro (opcional) es un retraso: cada mensaje nuevo queda oculto
-# esos segundos antes de que el worker pueda leerlo.
+# esos segundos antes de que el worker pueda leerlo. El tercero, cuántos intentos
+# antes de la DLQ (3 si no se dice).
 create_queue_with_dlq() {
-  local name="$1" delay="${2:-0}"
+  local name="$1" delay="${2:-0}" attempts="${3:-3}"
   awslocal sqs create-queue --queue-name "${name}-dlq" \
     --attributes MessageRetentionPeriod=1209600 >/dev/null # 14 días para investigar
   awslocal sqs create-queue --queue-name "$name" --attributes "{
     \"VisibilityTimeout\": \"30\",
     \"DelaySeconds\": \"${delay}\",
-    \"RedrivePolicy\": \"{\\\"deadLetterTargetArn\\\":\\\"$(queue_arn "${name}-dlq")\\\",\\\"maxReceiveCount\\\":\\\"3\\\"}\"
+    \"RedrivePolicy\": \"{\\\"deadLetterTargetArn\\\":\\\"$(queue_arn "${name}-dlq")\\\",\\\"maxReceiveCount\\\":\\\"${attempts}\\\"}\"
   }" >/dev/null
 }
 
@@ -60,6 +61,8 @@ awslocal events create-event-bus --name "$BUS" >/dev/null
 create_queue_with_dlq charanatech-notifications # correos al cliente (paso 24)
 # Envío simulado (paso 25): el retraso es el "tiempo en el almacén" y "en camino".
 create_queue_with_dlq charanatech-fulfillment "${FULFILLMENT_DELAY_SECONDS:-15}"
+# Facturación (paso 47, solo local): 5 intentos, porque SUNAT puede estar caído un rato.
+create_queue_with_dlq charanatech-billing 0 5
 # Cola "espía": recibe TODOS los eventos para que puedas verlos. Solo existe en local.
 awslocal sqs create-queue --queue-name charanatech-events-log \
   --attributes MessageRetentionPeriod=86400 >/dev/null
@@ -71,6 +74,9 @@ route charanatech-orders-to-notifications \
 route charanatech-orders-to-fulfillment \
   "{\"source\":[\"${SOURCE}\"],\"detail-type\":[\"OrderPaid\",\"OrderShipped\"]}" \
   charanatech-fulfillment
+route charanatech-orders-to-billing \
+  "{\"source\":[\"${SOURCE}\"],\"detail-type\":[\"OrderPaid\"]}" \
+  charanatech-billing
 route charanatech-orders-to-log \
   "{\"source\":[\"${SOURCE}\"]}" \
   charanatech-events-log

@@ -66,6 +66,18 @@ describe('toOrderEvents', () => {
       }),
     ]);
   });
+
+  it('solo OrderPaid lleva las líneas del pedido (para la boleta, paso 47)', () => {
+    const order = place();
+    order.markPaid(new Date('2026-11-10T12:05:00Z'));
+
+    const [placed, paid] = toOrderEvents(order, order.pullEvents(), () => 'id');
+
+    expect(placed).not.toHaveProperty('lines');
+    expect(paid?.lines).toEqual([
+      { productId: 'p-1', sku: 'CT-AUD-001', name: 'Audífonos', quantity: 2, unitPriceCents: 5999 },
+    ]);
+  });
 });
 
 describe('toOrderEvents con correo', () => {
