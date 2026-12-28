@@ -2,7 +2,7 @@ import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isNotFound, productQuery } from '@/features/catalog/catalog.queries';
-import { ProductDetail } from '@/features/catalog/product-detail';
+import { ProductView } from './product-view';
 
 type PageProps = { params: Promise<{ id: string }> };
 
@@ -24,7 +24,7 @@ export default async function ProductPage({ params }: PageProps) {
   return (
     // dehydrate() pasa la caché del servidor al navegador: useQuery la encuentra y no repite la petición.
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <ProductDetail id={id} />
+      <ProductView id={id} />
     </HydrationBoundary>
   );
 }

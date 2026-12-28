@@ -5,18 +5,16 @@ import { describe, expect, it, vi } from 'vitest';
 import { aProduct, jsonResponse } from '@/test/fixtures';
 import { ProductDetail } from './product-detail';
 
-// Los botones del carrito usan Server Actions, que solo existen dentro de Next.
-// Aquí los reemplazamos por un componente simple que muestra qué cantidad recibiría.
-vi.mock('@/features/cart/add-to-cart', () => ({
-  AddToCart: ({ quantity }: { quantity: number }) => <p>Agregar {quantity}</p>,
-}));
+// La ficha no conoce al carrito: recibe qué mostrar para comprar. En el test le pasamos
+// algo simple que muestra la cantidad elegida, sin necesidad de mockear módulos.
+const renderPurchase = ({ quantity }: { quantity: number }) => <p>Agregar {quantity}</p>;
 
 function renderDetail(id = aProduct().id) {
   // retryDelay: 0 → el reintento automático ocurre al instante (por defecto espera 1 segundo).
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } });
   return render(
     <QueryClientProvider client={client}>
-      <ProductDetail id={id} />
+      <ProductDetail id={id} renderPurchase={renderPurchase} />
     </QueryClientProvider>,
   );
 }

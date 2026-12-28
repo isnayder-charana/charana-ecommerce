@@ -5,14 +5,22 @@ import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Price } from '@/components/ui/price';
-import { AddToCart } from '@/features/cart/add-to-cart';
 import { isNotFound, productQuery } from './catalog.queries';
 import { catalogHref } from './catalog-params';
 import { categoryLabel } from './product';
 import { ProductImage } from './product-image';
 import { QuantitySelect } from './quantity-select';
 
-export function ProductDetail({ id }: { id: string }) {
+type ProductDetailProps = {
+  id: string;
+  /**
+   * Qué mostrar para comprar, según la cantidad elegida. Catálogo no conoce al carrito:
+   * la página (app/) los junta y nos pasa el botón. Así la dependencia va en un solo sentido.
+   */
+  renderPurchase: (args: { productId: string; quantity: number }) => ReactNode;
+};
+
+export function ProductDetail({ id, renderPurchase }: ProductDetailProps) {
   const {
     data: product,
     isPending,
@@ -104,7 +112,7 @@ export function ProductDetail({ id }: { id: string }) {
             <>
               <span className="text-sm font-semibold text-deal">En stock</span>
               <QuantitySelect value={quantity} onChange={setQuantity} stock={product.stock} />
-              <AddToCart productId={product.id} quantity={quantity} />
+              {renderPurchase({ productId: product.id, quantity })}
             </>
           ) : (
             <span className="text-sm font-semibold text-danger">
