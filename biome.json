@@ -125,6 +125,189 @@
       }
     },
     {
+      "includes": ["apps/web/src/lib/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/app", "@/app/**"],
+                    "message": "Nada importa de app/: las páginas componen features, no al revés."
+                  },
+                  {
+                    "group": ["@/features", "@/features/**", "@/components", "@/components/**"],
+                    "message": "lib/ es la capa base (utilidades sin UI ni negocio): no importa features ni components."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "No salgas de la carpeta con rutas relativas: usa el alias @/ para que la regla de capas pueda revisarlo."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/web/src/components/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/app", "@/app/**"],
+                    "message": "Nada importa de app/: las páginas componen features, no al revés."
+                  },
+                  {
+                    "group": ["@/features", "@/features/**"],
+                    "message": "components/ son piezas de UI genéricas: no conocen el negocio. Si necesita datos de una feature, recíbelos por props o muévelo a la feature."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "No salgas de la carpeta con rutas relativas: usa el alias @/ para que la regla de capas pueda revisarlo."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/web/src/features/catalog/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/app", "@/app/**"],
+                    "message": "Nada importa de app/: las páginas componen features, no al revés."
+                  },
+                  {
+                    "group": [
+                      "@/features/auth",
+                      "@/features/auth/**",
+                      "@/features/cart",
+                      "@/features/cart/**",
+                      "@/features/orders",
+                      "@/features/orders/**"
+                    ],
+                    "message": "catalog es la feature base: no depende de otras features. Si una página necesita mezclarlas (p. ej. el botón del carrito en la ficha), las compone app/."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "No salgas de la carpeta con rutas relativas: usa el alias @/ para que la regla de capas pueda revisarlo."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/web/src/features/auth/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/app", "@/app/**"],
+                    "message": "Nada importa de app/: las páginas componen features, no al revés."
+                  },
+                  {
+                    "group": [
+                      "@/features/cart",
+                      "@/features/cart/**",
+                      "@/features/catalog",
+                      "@/features/catalog/**",
+                      "@/features/orders",
+                      "@/features/orders/**"
+                    ],
+                    "message": "auth no depende de otras features: solo expone la sesión para que otras la usen."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "No salgas de la carpeta con rutas relativas: usa el alias @/ para que la regla de capas pueda revisarlo."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/web/src/features/cart/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/app", "@/app/**"],
+                    "message": "Nada importa de app/: las páginas componen features, no al revés."
+                  },
+                  {
+                    "group": [
+                      "@/features/auth",
+                      "@/features/auth/**",
+                      "@/features/orders",
+                      "@/features/orders/**"
+                    ],
+                    "message": "cart solo puede usar catalog (sentido permitido: orders → cart → catalog, y auth aparte)."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "No salgas de la carpeta con rutas relativas: usa el alias @/ para que la regla de capas pueda revisarlo."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/web/src/features/orders/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/app", "@/app/**"],
+                    "message": "Nada importa de app/: las páginas componen features, no al revés."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "No salgas de la carpeta con rutas relativas: usa el alias @/ para que la regla de capas pueda revisarlo."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["**/*.spec.ts", "**/*.e2e-spec.ts", "apps/api/test/**", "apps/workers/test/**"],
       "linter": {
         "rules": {

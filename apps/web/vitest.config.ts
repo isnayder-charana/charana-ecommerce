@@ -22,7 +22,6 @@ export default defineConfig({
         'src/features/cart/cart-view.ts',
         'src/features/cart/add-to-cart.tsx',
         'src/features/cart/cart-line-item.tsx',
-        'src/components/layout/**',
         // Depende del viaje real a Google y de vuelta: se prueba en el navegador (ver docs/pasos/17).
         'src/features/auth/oauth-callback.tsx',
         'src/features/auth/test-helpers.tsx',

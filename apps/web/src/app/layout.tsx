@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { Chakra_Petch, Manrope } from 'next/font/google';
 import type { ReactNode } from 'react';
-import { SiteFooter } from '@/components/layout/site-footer';
-import { SiteHeader } from '@/components/layout/site-header';
+import { SiteFooter } from './_components/site-footer';
+import { SiteHeader } from './_components/site-header';
 import './globals.css';
 import { Providers } from './providers';
 
